@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Список ресурсів</title>
+    <style>
+        body {font-family: Arial, sans-serif; margin:40px; background:#f9f9f9; line-height:1.6;}
+        header {background:white; padding:25px; border-radius:12px; text-align:center; box-shadow:0 4px 15px rgba(0,0,0,0.1); margin-bottom:40px;}
+        h1 {margin:0; color:#333;}
+        .auth-links a {margin:0 10px; color:#0366d6; font-weight:bold;}
+        .social-btn {display:inline-block; padding:12px 28px; margin:10px; color:white; text-decoration:none; border-radius:8px; font-size:16px;}
+        .google {background:#4285f4;}
+        .github {background:#24292e;}
+        .resource {background:white; padding:25px; margin:20px 0; border-radius:12px; box-shadow:0 3px 10px rgba(0,0,0,0.1);}
+        .resource h3 {margin:0 0 10px 0;}
+        .resource a {color:#1a0dab; text-decoration:none; font-size:20px;}
+        .resource a:hover {text-decoration:underline;}
+        .share-btn {background:#28a745; color:white; padding:10px 18px; text-decoration:none; border-radius:6px; font-weight:bold;}
+        .logout {color:#d32f2f; font-weight:bold; margin-left:20px;}
+        .pagination {text-align:center; margin:50px 0; font-size:18px;}
+        .pagination a {margin:0 15px; color:#0366d6; text-decoration:none;}
+        .pagination a:hover {text-decoration:underline;}
+    </style>
+</head>
+<body>
+
+<header>
+    {% if user.is_authenticated %}
+        <h1>Вітаю, {{ user.get_full_name|default:user.username|default:user.email }}!</h1>
+        <a href="#" class="logout" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            Вийти
+        </a>
+    {% else %}
+        <h1>Корисні ресурси</h1>
+        <p class="auth-links">
+            <a href="{% url 'login' %}">Увійти</a> • 
+            <a href="{% url 'register' %}">Реєстрація</a>
+        </p>
+        <p>Або швидко через:</p>
+        <a href="{% url 'social:begin' 'google-oauth2' %}" class="social-btn google">Google</a>
+        <a href="{% url 'social:begin' 'github' %}" class="social-btn github">GitHub</a>
+    {% endif %}
+</header>
+
+<div style="max-width:900px; margin:0 auto;">
+
+    {% for r in page_obj %}
+        <div class="resource">
+            <h3><a href="{{ r.url }}" target="_blank">{{ r.title }}</a></h3>
+            {% if r.description %}
+                <p>{{ r.description }}</p>
+            {% endif %}
+            <small style="color:#666;">Додано: {{ r.created_at|date:"d.m.Y о H:i" }}</small>
+
+            {% if user.is_authenticated %}
+                → <a href="{% url 'share_resource' r.id %}" class="share-btn">Поділитися</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div style="text-align:center; padding:60px; color:#666; font-size:18px;">
+            Поки що немає ресурсів.<br><br>
+            Додайте перші в <a href="/admin/resources/resource/add/">адмінці</a>
+        </div>
+    {% endfor %}
+
+</div>
+
+{% if page_obj.has_previous or page_obj.has_next %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1">перша</a>
+        <a href="?page={{ page_obj.previous_page_number }}">назад</a>
+    {% endif %}
+    <strong>Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</strong>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">вперед</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">остання</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<form id="logout-form" action="{% url 'logout' %}" method="post" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'resource_list' %}">
+</form>
+
+</body>
+</html>

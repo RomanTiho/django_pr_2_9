@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Увійти</title>
+    <style>
+        body {font-family: Arial; text-align:center; padding:80px; background:#f0f0f0;}
+        .box {max-width:400px; margin:0 auto; padding:40px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+        input, button {width:100%; padding:12px; margin:10px 0; font-size:16px; border-radius:8px; border:1px solid #ccc;}
+        button {background:#28a745; color:white; border:none; cursor:pointer;}
+        a {color:#0366d6;}
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Увійти через логін і пароль</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Логін" required>
+        <input type="password" name="password" placeholder="Пароль" required>
+        <button type="submit">Увійти</button>
+    </form>
+    <p>Або через:</p>
+    <a href="{% url 'social:begin' 'google-oauth2' %}" style="color:#4285f4; font-weight:bold;">Google</a> • 
+    <a href="{% url 'social:begin' 'github' %}" style="color:#24292e; font-weight:bold;">GitHub</a>
+    <br><br>
+    <a href="{% url 'password_reset' %}">Забули пароль?</a>
+</div>
+</body>
+</html>

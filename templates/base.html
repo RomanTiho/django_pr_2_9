@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Ресурси</title>
+    <style>
+        body {font-family: Arial, sans-serif; margin: 40px;}
+        header {background: #f0f0f0; padding: 20px; border-radius: 8px; margin-bottom: 30px;}
+        a.button {background:#4285f4; color:white; padding:12px 24px; text-decoration:none; border-radius:5px; font-size:18px;}
+    </style>
+</head>
+<body>
+    <header>
+        <header style="background:#f0f0f0; padding:30px; text-align:center; margin-bottom:30px;">
+    {% if user.is_authenticated %}
+        <strong>Вітаю, {{ user.get_full_name|default:user.username|default:user.email }}</strong>
+        • <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Вийти</a>
+    {% else %}
+        <p style="font-size:18px; margin-bottom:20px;">Оберіть спосіб входу:</p>
+        
+        <a href="{% url 'social:begin' 'google-oauth2' %}" 
+           style="display:inline-block; background:#4285f4; color:white; padding:14px 28px; text-decoration:none; border-radius:8px; margin:10px;">
+            Увійти через Google
+        </a>
+        
+        <a href="{% url 'social:begin' 'github' %}" 
+           style="display:inline-block; background:#333; color:white; padding:14px 28px; text-decoration:none; border-radius:8px; margin:10px;">
+            Увійти через GitHub
+        </a>
+    {% endif %}
+</header>
+
+<form id="logout-form" action="{% url 'logout' %}" method="post" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'resource_list' %}">
+</form>
+    </main>
+</body>
+</html>
